@@ -11,3 +11,6 @@ model/
 data/
 .vscode/
 .DS_Store
+.claude/
+.specify/
+

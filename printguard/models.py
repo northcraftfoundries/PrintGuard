@@ -108,6 +108,7 @@ class CurrentPayload(BaseModel):
 
 class PrinterType(str, Enum):
     OCTOPRINT = "octoprint"
+    PRUSALINK = "prusalink"
 
 class PrinterConfig(BaseModel):
     name: str

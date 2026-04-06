@@ -3,9 +3,10 @@ import requests
 from ...models import (FileInfo, JobInfoResponse,
                        TemperatureReadings, TemperatureReading,
                        PrinterState, PrinterTemperatures)
+from .base import BasePrinterService
 
 
-class OctoPrintClient:
+class OctoPrintClient(BasePrinterService):
     """
     A client for interacting with OctoPrint's REST API.
     

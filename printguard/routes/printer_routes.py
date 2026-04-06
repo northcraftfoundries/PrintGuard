@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from ..models import PrinterConfigRequest, AlertAction
-from ..utils.printer_services.octoprint import OctoPrintClient
+from ..utils.printer_services import PrinterServiceFactory
 from ..utils.printer_utils import (get_printer_id, remove_printer,
                                    set_printer, suspend_print_job)
 from ..utils.camera_utils import get_camera_state
@@ -26,8 +26,15 @@ async def add_printer_ep(camera_uuid: str, printer_config: PrinterConfigRequest)
         HTTPException: If printer connection test fails or configuration is invalid.
     """
     try:
-        client = OctoPrintClient(printer_config.base_url, printer_config.api_key)
-        client.get_job_info()
+        client = PrinterServiceFactory.create(
+            printer_config.printer_type.value,
+            printer_config.base_url,
+            printer_config.api_key
+        )
+        if printer_config.printer_type.value == "prusalink":
+            client.validate_connection()
+        else:
+            client.get_job_info()
         printer_id = f"{camera_uuid}_{printer_config.name.replace(' ', '_')}"
         await set_printer(camera_uuid, printer_id, printer_config.model_dump())
         return {"success": True, "printer_id": printer_id}

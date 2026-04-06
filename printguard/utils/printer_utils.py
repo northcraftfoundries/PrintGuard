@@ -6,7 +6,7 @@ import requests
 from ..models import PollingTask, SavedConfig, AlertAction
 from .camera_utils import get_camera_state_sync, update_camera_state
 from .config import PRINTER_STAT_POLLING_RATE_MS, get_config
-from .printer_services.octoprint import OctoPrintClient
+from .printer_services import PrinterServiceFactory
 from .sse_utils import add_polling_task, sse_update_printer_state
 
 def get_printer_config(camera_uuid):
@@ -78,7 +78,7 @@ async def poll_printer_state_func(client, interval, stop_event):
     """Continuously poll the printer state and send updates via SSE.
 
     Args:
-        client (OctoPrintClient): The client to query printer status.
+        client (BasePrinterService): The client to query printer status.
         interval (float): Time in seconds between polls.
         stop_event (asyncio.Event): An event to signal polling should stop.
     """
@@ -108,7 +108,8 @@ async def start_printer_state_polling(camera_uuid):
     printer_polling_rate = float(config.get(
         SavedConfig.PRINTER_STAT_POLLING_RATE_MS, PRINTER_STAT_POLLING_RATE_MS
         ) / 1000)
-    client = OctoPrintClient(
+    client = PrinterServiceFactory.create(
+        camera_printer_config.get('printer_type'),
         camera_printer_config.get('base_url'),
         camera_printer_config.get('api_key')
     )
@@ -128,33 +129,33 @@ def suspend_print_job(camera_uuid, action: AlertAction):
     """
     printer_config = get_printer_config(camera_uuid)
     if printer_config:
-        if printer_config['printer_type'] == 'octoprint':
-            client = OctoPrintClient(
-                printer_config['base_url'],
-                printer_config['api_key']
-            )
-            try:
-                job_info = client.get_job_info()
-                if job_info.state != "Printing":
+        client = PrinterServiceFactory.create(
+            printer_config['printer_type'],
+            printer_config['base_url'],
+            printer_config['api_key']
+        )
+        try:
+            job_info = client.get_job_info()
+            if job_info.state != "Printing":
+                return True
+            match action:
+                case AlertAction.CANCEL_PRINT:
+                    client.cancel_job()
+                    logging.debug("Print cancelled for printer %s on camera %s",
+                                    printer_config['name'], camera_uuid)
                     return True
-                match action:
-                    case AlertAction.CANCEL_PRINT:
-                        client.cancel_job()
-                        logging.debug("Print cancelled for printer %s on camera %s",
-                                        printer_config['name'], camera_uuid)
-                        return True
-                    case AlertAction.PAUSE_PRINT:
-                        client.pause_job()
-                        logging.debug("Print paused for printer %s on camera %s",
-                                        printer_config['name'], camera_uuid)
-                        return True
-                    case _:
-                        logging.debug("No action taken for printer %s on camera %s as %s",
-                                        printer_config['name'], camera_uuid, action)
-                        return True
-            except Exception as e:
-                logging.error("Error suspending print job for printer %s on camera %s: %s",
-                                printer_config['name'], camera_uuid, e)
-                return False
+                case AlertAction.PAUSE_PRINT:
+                    client.pause_job()
+                    logging.debug("Print paused for printer %s on camera %s",
+                                    printer_config['name'], camera_uuid)
+                    return True
+                case _:
+                    logging.debug("No action taken for printer %s on camera %s as %s",
+                                    printer_config['name'], camera_uuid, action)
+                    return True
+        except Exception as e:
+            logging.error("Error suspending print job for printer %s on camera %s: %s",
+                            printer_config['name'], camera_uuid, e)
+            return False
     logging.error("No printer configuration found for camera UUID %s", camera_uuid)
     return False
