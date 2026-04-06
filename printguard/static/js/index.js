@@ -916,7 +916,8 @@ document.getElementById('modalUnlinkPrinterBtn').addEventListener('click', () =>
 });
 
 document.getElementById('modalPrinterConnectionType').addEventListener('change', (e) => {
-    document.getElementById('modalOctoprintConfig').style.display = e.target.value === 'octoprint' ? 'block' : 'none';
+    const showConfig = e.target.value === 'octoprint' || e.target.value === 'prusalink';
+    document.getElementById('modalOctoprintConfig').style.display = showConfig ? 'block' : 'none';
 });
 
 document.getElementById('linkPrinterForm')?.addEventListener('submit', async (e) => {
@@ -936,7 +937,7 @@ document.getElementById('linkPrinterForm')?.addEventListener('submit', async (e)
         alert('Please enter a printer name');
         return;
     }
-    if (printerType === 'octoprint') {
+    if (printerType === 'octoprint' || printerType === 'prusalink') {
         if (!baseUrl) {
             alert('Please enter the base URL');
             return;

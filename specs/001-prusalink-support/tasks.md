@@ -19,7 +19,7 @@
 
 **Purpose**: Project initialization — no new dependencies or project structure changes required.
 
-- [ ] T001 Add `PRUSALINK = "prusalink"` to `PrinterType` enum in `printguard/models.py`
+- [X] T001 Add `PRUSALINK = "prusalink"` to `PrinterType` enum in `printguard/models.py`
 
 ---
 
@@ -29,12 +29,12 @@
 
 **Warning**: No user story work can begin until this phase is complete.
 
-- [ ] T002 Create `BasePrinterService` ABC in `printguard/utils/printer_services/base.py` with abstract methods: `get_job_info()`, `cancel_job()`, `pause_job()`, `get_printer_temperatures()`, `nozzle_and_bed_temps()`, `get_printer_state()` — per `contracts/printer-service-interface.md`
-- [ ] T003 Refactor `OctoPrintClient` in `printguard/utils/printer_services/octoprint.py` to extend `BasePrinterService` — no behavior changes, only add inheritance
-- [ ] T004 Implement `PrinterServiceFactory.create()` in `printguard/utils/printer_services/__init__.py` that returns the correct client based on `printer_type` string — per `contracts/printer-service-interface.md`
-- [ ] T005 Update `start_printer_state_polling()` in `printguard/utils/printer_utils.py` to use `PrinterServiceFactory.create()` instead of hardcoded `OctoPrintClient` instantiation (line 111-114)
-- [ ] T006 Update `suspend_print_job()` in `printguard/utils/printer_utils.py` to use `PrinterServiceFactory.create()` instead of hardcoded `if printer_config['printer_type'] == 'octoprint'` check (line 131)
-- [ ] T007 Update `add_printer_ep()` in `printguard/routes/printer_routes.py` to use `PrinterServiceFactory.create()` instead of hardcoded `OctoPrintClient` instantiation (line 29)
+- [X] T002 Create `BasePrinterService` ABC in `printguard/utils/printer_services/base.py` with abstract methods: `get_job_info()`, `cancel_job()`, `pause_job()`, `get_printer_temperatures()`, `nozzle_and_bed_temps()`, `get_printer_state()` — per `contracts/printer-service-interface.md`
+- [X] T003 Refactor `OctoPrintClient` in `printguard/utils/printer_services/octoprint.py` to extend `BasePrinterService` — no behavior changes, only add inheritance
+- [X] T004 Implement `PrinterServiceFactory.create()` in `printguard/utils/printer_services/__init__.py` that returns the correct client based on `printer_type` string — per `contracts/printer-service-interface.md`
+- [X] T005 Update `start_printer_state_polling()` in `printguard/utils/printer_utils.py` to use `PrinterServiceFactory.create()` instead of hardcoded `OctoPrintClient` instantiation (line 111-114)
+- [X] T006 Update `suspend_print_job()` in `printguard/utils/printer_utils.py` to use `PrinterServiceFactory.create()` instead of hardcoded `if printer_config['printer_type'] == 'octoprint'` check (line 131)
+- [X] T007 Update `add_printer_ep()` in `printguard/routes/printer_routes.py` to use `PrinterServiceFactory.create()` instead of hardcoded `OctoPrintClient` instantiation (line 29)
 
 **Checkpoint**: All existing OctoPrint functionality must still work identically. Factory pattern is in place. No PrusaLink-specific code yet.
 
@@ -48,12 +48,12 @@
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] Implement `PrusaLinkClient.__init__()` and `validate_connection()` in `printguard/utils/printer_services/prusalink.py` — constructor takes `base_url` and `api_key`, sets up `X-Api-Key` header; `validate_connection()` calls `GET /api/version` and checks `api >= "2.0.0"` per `contracts/prusalink-api.md`
-- [ ] T009 [US1] Implement stub methods in `PrusaLinkClient` for `get_job_info()`, `cancel_job()`, `pause_job()`, `get_printer_temperatures()`, `nozzle_and_bed_temps()`, `get_printer_state()` in `printguard/utils/printer_services/prusalink.py` — return safe defaults (empty state, no-op) so the class satisfies `BasePrinterService` contract
-- [ ] T010 [US1] Register `PrusaLinkClient` in `PrinterServiceFactory.create()` in `printguard/utils/printer_services/__init__.py` for `printer_type="prusalink"`
-- [ ] T011 [US1] Update `add_printer_ep()` in `printguard/routes/printer_routes.py` to use `validate_connection()` for PrusaLink printers (instead of `get_job_info()`) when testing connection on add — the factory already provides the right client, but validation method differs
-- [ ] T012 [US1] Add "PrusaLink" option to the printer type dropdown in `printguard/templates/index.html` — find the `modalPrinterConnectionType` select element and add `<option value="prusalink">PrusaLink</option>`
-- [ ] T013 [US1] Update client-side JavaScript in `printguard/static/js/index.js` to handle "prusalink" printer type in the add-printer form submission (if any printer-type-specific UI logic exists)
+- [X] T008 [US1] Implement `PrusaLinkClient.__init__()` and `validate_connection()` in `printguard/utils/printer_services/prusalink.py` — constructor takes `base_url` and `api_key`, sets up `X-Api-Key` header; `validate_connection()` calls `GET /api/version` and checks `api >= "2.0.0"` per `contracts/prusalink-api.md`
+- [X] T009 [US1] Implement stub methods in `PrusaLinkClient` for `get_job_info()`, `cancel_job()`, `pause_job()`, `get_printer_temperatures()`, `nozzle_and_bed_temps()`, `get_printer_state()` in `printguard/utils/printer_services/prusalink.py` — return safe defaults (empty state, no-op) so the class satisfies `BasePrinterService` contract
+- [X] T010 [US1] Register `PrusaLinkClient` in `PrinterServiceFactory.create()` in `printguard/utils/printer_services/__init__.py` for `printer_type="prusalink"`
+- [X] T011 [US1] Update `add_printer_ep()` in `printguard/routes/printer_routes.py` to use `validate_connection()` for PrusaLink printers (instead of `get_job_info()`) when testing connection on add — the factory already provides the right client, but validation method differs
+- [X] T012 [US1] Add "PrusaLink" option to the printer type dropdown in `printguard/templates/index.html` — find the `modalPrinterConnectionType` select element and add `<option value="prusalink">PrusaLink</option>`
+- [X] T013 [US1] Update client-side JavaScript in `printguard/static/js/index.js` to handle "prusalink" printer type in the add-printer form submission (if any printer-type-specific UI logic exists)
 
 **Checkpoint**: Users can select PrusaLink, enter URL + API key, connection validates via `/api/version`, and printer config is saved to camera state. Dashboard shows the printer but with placeholder/empty state data.
 
@@ -69,10 +69,10 @@
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Implement `get_printer_temperatures()` in `printguard/utils/printer_services/prusalink.py` — call `GET /api/v1/status`, extract `printer.temp_nozzle`, `printer.target_nozzle`, `printer.temp_bed`, `printer.target_bed`, return as `Dict[str, TemperatureReading]` with keys `"tool0"` and `"bed"` per `data-model.md` temperature mapping
-- [ ] T015 [US2] Implement `nozzle_and_bed_temps()` in `printguard/utils/printer_services/prusalink.py` — use `get_printer_temperatures()` to return simplified `Dict[str, float]` with keys `nozzle_actual`, `nozzle_target`, `bed_actual`, `bed_target`; return all `0.0` when unavailable
-- [ ] T016 [US2] Implement `get_job_info()` in `printguard/utils/printer_services/prusalink.py` — call `GET /api/v1/job`, handle 204 No Content (return idle state), map response to `JobInfoResponse` model: normalize state strings (`PRINTING` → `Printing`, `PAUSED` → `Paused`, `IDLE`/`FINISHED`/`STOPPED`/`READY`/`BUSY` → `Operational`, `ERROR`/`ATTENTION` → `Error`), map `file.display_name` to file name, map `progress`/`time_printing`/`time_remaining` to `Progress` model — per `data-model.md` state mapping and job info mapping
-- [ ] T017 [US2] Implement `get_printer_state()` in `printguard/utils/printer_services/prusalink.py` — combine `get_printer_temperatures()` and `get_job_info()` into `PrinterState` model, handle partial failures (job info None if retrieval fails, temps still included) — same pattern as `OctoPrintClient.get_printer_state()`
+- [X] T014 [US2] Implement `get_printer_temperatures()` in `printguard/utils/printer_services/prusalink.py` — call `GET /api/v1/status`, extract `printer.temp_nozzle`, `printer.target_nozzle`, `printer.temp_bed`, `printer.target_bed`, return as `Dict[str, TemperatureReading]` with keys `"tool0"` and `"bed"` per `data-model.md` temperature mapping
+- [X] T015 [US2] Implement `nozzle_and_bed_temps()` in `printguard/utils/printer_services/prusalink.py` — use `get_printer_temperatures()` to return simplified `Dict[str, float]` with keys `nozzle_actual`, `nozzle_target`, `bed_actual`, `bed_target`; return all `0.0` when unavailable
+- [X] T016 [US2] Implement `get_job_info()` in `printguard/utils/printer_services/prusalink.py` — call `GET /api/v1/job`, handle 204 No Content (return idle state), map response to `JobInfoResponse` model: normalize state strings (`PRINTING` → `Printing`, `PAUSED` → `Paused`, `IDLE`/`FINISHED`/`STOPPED`/`READY`/`BUSY` → `Operational`, `ERROR`/`ATTENTION` → `Error`), map `file.display_name` to file name, map `progress`/`time_printing`/`time_remaining` to `Progress` model — per `data-model.md` state mapping and job info mapping
+- [X] T017 [US2] Implement `get_printer_state()` in `printguard/utils/printer_services/prusalink.py` — combine `get_printer_temperatures()` and `get_job_info()` into `PrinterState` model, handle partial failures (job info None if retrieval fails, temps still included) — same pattern as `OctoPrintClient.get_printer_state()`
 
 **Checkpoint**: Dashboard shows live temperatures, print progress, and file name for PrusaLink printers, updating at the configured polling rate via SSE. Idle and error states display correctly.
 
@@ -88,8 +88,8 @@
 
 ### Implementation for User Story 3
 
-- [ ] T018 [US3] Implement `pause_job()` in `printguard/utils/printer_services/prusalink.py` — call `get_job_info()` to get current job ID, then call `PUT /api/v1/job/{id}/pause`; handle 204 success, 409 conflict (not pauseable), and 404 (no job) per `contracts/prusalink-api.md`
-- [ ] T019 [US3] Implement `cancel_job()` in `printguard/utils/printer_services/prusalink.py` — call `get_job_info()` to get current job ID, then call `DELETE /api/v1/job/{id}`; handle 204 success, 409 conflict, and 404 per `contracts/prusalink-api.md`
+- [X] T018 [US3] Implement `pause_job()` in `printguard/utils/printer_services/prusalink.py` — call `get_job_info()` to get current job ID, then call `PUT /api/v1/job/{id}/pause`; handle 204 success, 409 conflict (not pauseable), and 404 (no job) per `contracts/prusalink-api.md`
+- [X] T019 [US3] Implement `cancel_job()` in `printguard/utils/printer_services/prusalink.py` — call `get_job_info()` to get current job ID, then call `DELETE /api/v1/job/{id}`; handle 204 success, 409 conflict, and 404 per `contracts/prusalink-api.md`
 
 **Checkpoint**: The automated detection loop (`suspend_print_job()` in `printer_utils.py`) now works with PrusaLink printers. When a failure is detected, the configured alert action (pause or cancel) executes on the PrusaLink printer.
 
@@ -107,7 +107,7 @@
 
 No new implementation tasks required. The manual pause/cancel routes (`/printer/pause/{camera_uuid}` and `/printer/cancel/{camera_uuid}` in `printer_routes.py`) already call `suspend_print_job()`, which was refactored in Phase 2 (T006) to use `PrinterServiceFactory`. The `pause_job()` and `cancel_job()` methods were implemented in Phase 5 (T018, T019).
 
-- [ ] T020 [US4] Verify manual pause and cancel work end-to-end for PrusaLink printers — test the `/printer/pause/{camera_uuid}` and `/printer/cancel/{camera_uuid}` endpoints with a PrusaLink printer connected, confirming the UI buttons trigger the correct PrusaLink API calls
+- [X] T020 [US4] Verify manual pause and cancel work end-to-end for PrusaLink printers — test the `/printer/pause/{camera_uuid}` and `/printer/cancel/{camera_uuid}` endpoints with a PrusaLink printer connected, confirming the UI buttons trigger the correct PrusaLink API calls
 
 **Checkpoint**: Manual pause and cancel buttons work for both OctoPrint and PrusaLink printers from the PrintGuard dashboard.
 
@@ -117,9 +117,9 @@ No new implementation tasks required. The manual pause/cancel routes (`/printer/
 
 **Purpose**: Improvements that affect multiple user stories.
 
-- [ ] T021 [P] Add error handling for PrusaLink-specific HTTP responses (401 auth failure, 409 conflict) with user-friendly error messages in `printguard/utils/printer_services/prusalink.py`
-- [ ] T022 [P] Verify OctoPrint regression — test all existing OctoPrint printer flows (add, monitor, pause, cancel) to confirm no behavioral changes after refactoring
-- [ ] T023 Review and clean up any remaining hardcoded OctoPrint references across the codebase (search for `octoprint` string literals outside of `printer_services/octoprint.py` and `models.py`)
+- [X] T021 [P] Add error handling for PrusaLink-specific HTTP responses (401 auth failure, 409 conflict) with user-friendly error messages in `printguard/utils/printer_services/prusalink.py`
+- [X] T022 [P] Verify OctoPrint regression — test all existing OctoPrint printer flows (add, monitor, pause, cancel) to confirm no behavioral changes after refactoring
+- [X] T023 Review and clean up any remaining hardcoded OctoPrint references across the codebase (search for `octoprint` string literals outside of `printer_services/octoprint.py` and `models.py`)
 
 ---
 
